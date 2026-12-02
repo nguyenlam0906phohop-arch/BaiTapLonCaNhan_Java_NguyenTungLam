@@ -1,17 +1,20 @@
 package model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Scanner;
 
-public class TuLockerThongMinh  extends TuDo {
+public class TuLockerThongMinh extends TuDo {
     private String maPin;
     private int soLanNhapSai;
-    private int soMonToiDa;
 
-    public TuLockerThongMinh(String maTu, String viTri, double sucChuaToiDa, String maPin, int soMonToiDa) {
+    public TuLockerThongMinh() {
+        super();
+        this.maPin = "0000";
+        this.soLanNhapSai = 0;
+    }
+
+    public TuLockerThongMinh(String maTu, String viTri, double sucChuaToiDa, String maPin) {
         super(maTu, viTri, sucChuaToiDa);
         this.maPin = maPin;
-        this.soMonToiDa = soMonToiDa;
         this.soLanNhapSai = 0;
     }
 
@@ -31,71 +34,81 @@ public class TuLockerThongMinh  extends TuDo {
         this.soLanNhapSai = soLanNhapSai;
     }
 
-    public int getSoMonToiDa() {
-        return soMonToiDa;
-    }
-
-    public void setSoMonToiDa(int soMonToiDa) {
-        this.soMonToiDa = soMonToiDa;
-    }
-
     @Override
     public boolean moKhoa() {
-        System.out.println("-> Cảnh báo: Tủ locker thông minh bắt buộc phải mở bằng mã PIN");
+        System.out.println("-> Cảnh báo: Tủ locker thông minh bắt buộc phải mở bằng mã PIN.");
         return false;
     }
 
+    @Override
+    public String layLoaiTu() {
+        return "Tủ Locker Thông Minh";
+    }
+
+    @Override
+    public void baoTriTu() {
+        System.out.println("-> Bảo trì tủ locker [" + getMaTu() + "]: Kiểm tra nguồn điện, chốt điện tử và bàn phím PIN.");
+    }
+
     public boolean moKhoaBangPin(String pinNhap) {
-        if (soLanNhapSai > 3) {
-            System.out.println("-> BÁO ĐỘNG: Tủ [" + getMaTu() + "] đã bị khóa cứng do nhập sai PIN quá 3 lần");
+        if (kiemTraKhoaCung()) {
+            System.out.println("-> BÁO ĐỘNG: Tủ [" + getMaTu() + "] đã bị khóa cứng do nhập sai PIN quá 3 lần!");
             return false;
         }
         if (this.maPin.equals(pinNhap)) {
             setDaKhoa(false);
             this.soLanNhapSai = 0;
-            System.out.println("-> Mã PIN chính xác! Chốt điện tử bặt ở tủ [" + getMaTu() + "]");
+            System.out.println("-> Mã PIN chính xác! Chốt điện tử bật ở tủ [" + getMaTu() + "].");
             return true;
         } else {
             this.soLanNhapSai++;
-            System.out.println("-> Sai mã PIN lần" + soLanNhapSai + "/3");
+            System.out.println("-> Sai mã PIN lần " + soLanNhapSai + "/3.");
+            if (kiemTraKhoaCung()) {
+                setDaKhoa(true);
+                System.out.println("-> BÁO ĐỘNG: Tủ [" + getMaTu() + "] đã bị khóa cứng!");
+            }
             return false;
         }
     }
 
     public boolean doiMaPin(String pinCu, String pinMoi) {
+        if (kiemTraKhoaCung()) {
+            System.out.println("-> Lỗi: Tủ đang bị khóa cứng, không thể đổi mã PIN!");
+            return false;
+        }
+        if (pinMoi == null || pinMoi.trim().isEmpty()) {
+            System.out.println("-> Lỗi: Mã PIN mới không được để trống!");
+            return false;
+        }
         if (this.maPin.equals(pinCu)) {
-            this.maPin = pinMoi;
-            System.out.println(("-> Đổi mã PIN thành công!"));
+            this.maPin = pinMoi.trim();
+            System.out.println("-> Đổi mã PIN thành công!");
             return true;
         }
         System.out.println("-> Lỗi: Mã PIN cũ không đúng!");
         return false;
     }
 
-    public boolean guiDo(VatPham item){
-        if(getDaKhoa()){
-            System.out.println("-> Thất bại: Vui lòng mở khóa tủ bằng mã PIN trước khi gửi đồ");
-            return false;
-        }
-        if(getDanhSachVatPham().size() >= soMonToiDa){
-            System.out.println("-> Thất bại: Ngăn tủ đã chứa tối đa " + soMonToiDa + "món đồ!");
-            return false;
-        }
-        return themVatPham(item);
+    public boolean kiemTraKhoaCung() {
+        return this.soLanNhapSai >= 3;
     }
 
-    public List<VatPham> layHetDoVaTraTu(String pinNhap){
-        System.out.println("-> Đang xác thực mã PIN để trả tủ [" + getMaTu() + "]...");
-        if (!this.maPin.equals(pinNhap)) {
-            System.out.println("-> Thất bại: Sai mã PIN, không thể lấy đồ và trả tủ!");
-            return new ArrayList<>();
+    @Override
+    public void nhapThongTinTu(Scanner sc) throws Exception {
+        super.nhapThongTinTu(sc);
+        System.out.print("Nhập mã PIN bảo mật: ");
+        String pin = sc.nextLine().trim();
+        if (pin.isEmpty()) {
+            throw new IllegalArgumentException("Mã PIN không được để trống!");
         }
-        setDaKhoa(false);
-        List<VatPham> doTraVe = new ArrayList<>(getDanhSachVatPham());
-        getDanhSachVatPham().clear();
-        System.out.println("-> Xác thực thành công! Đã lấy toàn bộ " + doTraVe.size() + " món đồ ra khỏi tủ.");
-        khoaTu();
-        System.out.println("-> Hoàn tất trả tủ. Ngăn tủ sẵn sàng phục vụ lượt mới!");
-        return doTraVe;
+        this.maPin = pin;
+        this.soLanNhapSai = 0;
+    }
+
+    @Override
+    public void hienThiThongTinTu() {
+        super.hienThiThongTinTu();
+        System.out.printf("   -> Chi tiết: Số lần nhập sai PIN: %d/3 | Khóa cứng: %s%n",
+                soLanNhapSai, kiemTraKhoaCung() ? "Có" : "Không");
     }
 }

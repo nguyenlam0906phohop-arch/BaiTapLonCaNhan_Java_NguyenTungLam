@@ -1,110 +1,125 @@
 package model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Scanner;
 
-public abstract class TuDo {
+public abstract class TuDo implements IAction {
     private String maTu;
     private String viTri;
     private double sucChuaToiDa;
     private boolean daKhoa;
-    private List<VatPham> danhSachVatPham;
 
-    public TuDo(String maTu, String viTri, double sucChuaToiDa){
+    public TuDo() {
+        this.maTu = "";
+        this.viTri = "";
+        this.sucChuaToiDa = 0.0;
+        this.daKhoa = false;
+    }
+
+    public TuDo(String maTu, String viTri, double sucChuaToiDa) {
         this.maTu = maTu;
         this.viTri = viTri;
         this.sucChuaToiDa = sucChuaToiDa;
         this.daKhoa = true;
-        this.danhSachVatPham = new ArrayList<>();
     }
 
-    public String getMaTu(){
+    public String getMaTu() {
         return maTu;
     }
 
-    public void setMaTu(String maTu){
+    public void setMaTu(String maTu) {
         this.maTu = maTu;
     }
 
-    public String getViTri(){
+    public String getViTri() {
         return viTri;
     }
 
-    public void setViTri(String viTri){
+    public void setViTri(String viTri) {
         this.viTri = viTri;
     }
 
-    public double getSucChuaToiDa(){
+    public double getSucChuaToiDa() {
         return sucChuaToiDa;
     }
 
-    public void setSucChuaToiDa(double sucChuaToiDa){
+    public void setSucChuaToiDa(double sucChuaToiDa) {
         this.sucChuaToiDa = sucChuaToiDa;
     }
 
-    public boolean getDaKhoa(){
+    public boolean getDaKhoa() {
         return daKhoa;
     }
 
-    public void setDaKhoa(boolean daKhoa){
+    public void setDaKhoa(boolean daKhoa) {
         this.daKhoa = daKhoa;
     }
 
-    public List<VatPham> getDanhSachVatPham(){
-        return danhSachVatPham;
-    }
-
-    public void setDanhSachVatPham(List<VatPham> danhSachVatPham) {
-        this.danhSachVatPham = danhSachVatPham;
-    }
-
+    @Override
     public abstract boolean moKhoa();
 
-    public boolean khoaTu(){
+    public abstract String layLoaiTu();
+
+    @Override
+    public abstract void baoTriTu();
+
+    @Override
+    public boolean khoaTu() {
         this.daKhoa = true;
         System.out.println("-> Tủ [" + maTu + "] đã được khóa an toàn.");
         return true;
     }
 
-    public double tinhTongKhoiLuong(){
-        double tong = 0;
-        for(VatPham vp : danhSachVatPham){
-            tong += vp.getKhoiLuong();
-        }
-        return tong;
+    @Override
+    public String kiemTraTrangThai() {
+        return String.format("Tủ [%s] | Loại: %s | Vị trí: %s | Sức chứa tối đa: %.2f kg | Trạng thái: %s",
+                maTu, layLoaiTu(), viTri, sucChuaToiDa, daKhoa ? "ĐANG KHÓA" : "ĐANG MỞ");
     }
 
-    public boolean themVatPham(VatPham item){
-        if(daKhoa){
-            System.out.println("-> Thất bại: Tủ [" + maTu + "] đang khóa! Cần mở tủ trước");
-            return false;
+    @Override
+    public boolean kiemTraSucChua(double khoiLuongCanCat) throws Exception {
+        if (khoiLuongCanCat <= 0) {
+            throw new IllegalArgumentException("Khối lượng cần kiểm tra phải lớn hơn 0!");
         }
-        if(tinhTongKhoiLuong() + item.getKhoiLuong() > sucChuaToiDa){
-            System.out.println("-> Thất bại: Quá tải trọng tối đa (" + sucChuaToiDa + "kq)!");
-            return false;
-        }
-        danhSachVatPham.add(item);
-        System.out.println("-> Đã thêm vào tủ: " + item.getTenVatPham());
-        return true;
+        return khoiLuongCanCat <= sucChuaToiDa;
     }
 
-    public VatPham layVatPham(String maVatPham){
-        if(daKhoa){
-            System.out.println("-> Thất bại: Tủ đang khóa!");
-            return null;
+    @Override
+    public void nhapThongTinTu(Scanner sc) throws Exception {
+        System.out.print("Nhập mã tủ: ");
+        String ma = sc.nextLine().trim();
+        if (ma.isEmpty()) {
+            throw new IllegalArgumentException("Mã tủ không được để trống!");
         }
-        for(int i = 0; i < danhSachVatPham.size(); i++){
-            if(danhSachVatPham.get(i).getMaVatPham().equalsIgnoreCase(maVatPham)){
-                return danhSachVatPham.remove(i);
-            }
+        this.maTu = ma;
+
+        System.out.print("Nhập vị trí đặt tủ: ");
+        String vt = sc.nextLine().trim();
+        if (vt.isEmpty()) {
+            throw new IllegalArgumentException("Vị trí đặt tủ không được để trống!");
         }
-        System.out.println("-> Không tìm thấy đồ có mã: " + maVatPham);
-        return null;
+        this.viTri = vt;
+
+        System.out.print("Nhập sức chứa tối đa (kg): ");
+        double sucChua = sc.nextDouble();
+        sc.nextLine();
+        if (sucChua <= 0) {
+            throw new IllegalArgumentException("Sức chứa tối đa phải lớn hơn 0!");
+        }
+        this.sucChuaToiDa = sucChua;
+
+        System.out.print("Trạng thái khóa ban đầu (1: Đang khóa, 0: Đang mở): ");
+        String luaChon = sc.nextLine().trim();
+        if ("1".equals(luaChon) || "true".equalsIgnoreCase(luaChon)) {
+            this.daKhoa = true;
+        } else if ("0".equals(luaChon) || "false".equalsIgnoreCase(luaChon)) {
+            this.daKhoa = false;
+        } else {
+            throw new IllegalArgumentException("Trạng thái khóa chỉ được nhập 1 hoặc 0!");
+        }
     }
 
-    public String kiemTraTrangThai(){
-        return String.format("Tủ [%s] | Vị trí: %s | Trạng thái: %s | Đã chứa: %.2f/%.2f kg | Số lượng: %d món",
-                maTu, viTri, daKhoa ? "ĐANG KHÓA" : "ĐANG MỞ",
-                tinhTongKhoiLuong(), sucChuaToiDa, danhSachVatPham.size());
+    @Override
+    public void hienThiThongTinTu() {
+        System.out.println(kiemTraTrangThai());
     }
 }
