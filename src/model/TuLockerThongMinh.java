@@ -3,6 +3,8 @@ package model;
 import java.util.Scanner;
 
 public class TuLockerThongMinh extends TuDo {
+    private static final long serialVersionUID = 1L;
+
     private String maPin;
     private int soLanNhapSai;
 
@@ -76,8 +78,8 @@ public class TuLockerThongMinh extends TuDo {
             System.out.println("-> Lỗi: Tủ đang bị khóa cứng, không thể đổi mã PIN!");
             return false;
         }
-        if (pinMoi == null || pinMoi.trim().isEmpty()) {
-            System.out.println("-> Lỗi: Mã PIN mới không được để trống!");
+        if (pinMoi == null || pinMoi.trim().isEmpty() || pinMoi.contains(";")) {
+            System.out.println("-> Lỗi: Mã PIN mới không hợp lệ!");
             return false;
         }
         if (this.maPin.equals(pinCu)) {
@@ -98,8 +100,8 @@ public class TuLockerThongMinh extends TuDo {
         super.nhapThongTinTu(sc);
         System.out.print("Nhập mã PIN bảo mật: ");
         String pin = sc.nextLine().trim();
-        if (pin.isEmpty()) {
-            throw new IllegalArgumentException("Mã PIN không được để trống!");
+        if (pin.isEmpty() || pin.contains(";")) {
+            throw new IllegalArgumentException("Mã PIN không được để trống hoặc chứa dấu ';'!");
         }
         this.maPin = pin;
         this.soLanNhapSai = 0;
@@ -110,5 +112,10 @@ public class TuLockerThongMinh extends TuDo {
         super.hienThiThongTinTu();
         System.out.printf("   -> Chi tiết: Số lần nhập sai PIN: %d/3 | Khóa cứng: %s%n",
                 soLanNhapSai, kiemTraKhoaCung() ? "Có" : "Không");
+    }
+
+    @Override
+    public String toFileString() {
+        return "LOCKER;" + super.toFileString() + ";" + maPin + ";" + soLanNhapSai;
     }
 }

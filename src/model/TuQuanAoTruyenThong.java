@@ -3,6 +3,8 @@ package model;
 import java.util.Scanner;
 
 public class TuQuanAoTruyenThong extends TuDo {
+    private static final long serialVersionUID = 1L;
+
     private int soNganTreo;
     private int soNganKeo;
     private boolean coGuong;
@@ -100,5 +102,10 @@ public class TuQuanAoTruyenThong extends TuDo {
         super.hienThiThongTinTu();
         System.out.printf("   -> Chi tiết: Số ngăn treo: %d | Số ngăn kéo: %d | Có gương: %s%n",
                 soNganTreo, soNganKeo, coGuong ? "Có" : "Không");
+    }
+
+    @Override
+    public String toFileString() {
+        return "QUANAO;" + super.toFileString() + ";" + soNganTreo + ";" + soNganKeo + ";" + coGuong;
     }
 }
